@@ -94,8 +94,14 @@ body {
   transition: opacity 0.42s ease !important;
 }
 #status-splash, #status-progress { display: none !important; }
-#ph-top-title {
+#ph-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
   padding: 2.2vh 3.2vw 0;
+  gap: 12px;
+}
+#ph-top-title {
   pointer-events: none;
   text-shadow: 0 3px 0 #9c1c26, 3px 0 0 #9c1c26, -2px -2px 0 #9c1c26, 0 6px 18px rgba(0,0,0,0.75);
 }
@@ -114,6 +120,24 @@ body {
   font-weight: 700;
   color: #c3f6ff;
   text-shadow: 0 2px 6px rgba(8,14,26,0.95);
+}
+#ph-music-btn {
+  background: rgba(14, 22, 38, 0.88);
+  color: #ffe856;
+  border: 2px solid #ffe856;
+  border-radius: 999px;
+  padding: 8px 18px;
+  font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+  font-size: clamp(12px, 1.25vw, 15px);
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 0 18px rgba(255, 232, 86, 0.42);
+  white-space: nowrap;
+  animation: phPulse 1.4s infinite ease-in-out;
+}
+@keyframes phPulse {
+  0%, 100% { transform: scale(1.0); }
+  50% { transform: scale(1.05); }
 }
 #ph-bottom-loader {
   background: linear-gradient(to top, rgba(8,12,24,0.92) 0%, rgba(8,12,24,0.68) 65%, rgba(8,12,24,0) 100%);
@@ -189,12 +213,15 @@ body {
 		</noscript>
 
 		<div id="status">
-<div id="ph-top-title">
-  <h1>PACIFIC HOOPS 2V2</h1>
-  <p>太平洋海灘 2 對 2 街頭鬥牛 ｜ 超能力絕招 × 雙語球評 × 中場啦啦隊</p>
+<div id="ph-top-row">
+  <div id="ph-top-title">
+    <h1>PACIFIC HOOPS 2V2</h1>
+    <p>太平洋海灘 2 對 2 街頭鬥牛 ｜ 超能力絕招 × 雙語球評 × 中場啦啦隊</p>
+  </div>
+  <button id="ph-music-btn" type="button">🔊 點擊開啟街頭配樂</button>
 </div>
 <div id="ph-bottom-loader">
-  <div id="ph-load-label">LOADING PACIFIC COURT... 正在載入太平洋海灘球場與雙語球評語音 (0%)</div>
+  <div id="ph-load-label">LOADING PACIFIC COURT... 正在載入高畫質球場與美式街頭原聲帶 (0%)</div>
   <div id="ph-bar-outer"><div id="ph-bar-fill"></div></div>
   <div id="ph-tip">TIP：電腦支援滑鼠直覺玩（移動跑動／左鍵投籃灌籃／右鍵傳球抄截／滾輪過人／中鍵絕招）；手機請橫放遊玩！</div>
 </div>
@@ -206,7 +233,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":35123408,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":37643936,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -223,7 +250,7 @@ const engine = new Engine(GODOT_CONFIG);
 			return;
 		}
 		if (mode === 'hidden') {
-			statusOverlay.style.opacity = '0'; setTimeout(function(){ statusOverlay.remove(); }, 420);
+			if(window._fadeOutBootBgm) window._fadeOutBootBgm(); statusOverlay.style.opacity = '0'; setTimeout(function(){ statusOverlay.remove(); }, 420);
 			initializing = false;
 			return;
 		}
@@ -296,7 +323,7 @@ const engine = new Engine(GODOT_CONFIG);
 					statusProgress.max = total;
 					var pct = Math.min(99, Math.max(5, Math.round((current / total) * 100)));
 					if (bar) bar.style.width = pct + '%';
-					if (lbl) lbl.textContent = 'LOADING PACIFIC COURT... 正在載入高畫質球場與雙語球評語音 (' + pct + '%)';
+					if (lbl) lbl.textContent = 'LOADING PACIFIC COURT... 正在載入高畫質球場與美式街頭原聲帶 (' + pct + '%)';
 				} else {
 					statusProgress.removeAttribute('value');
 					statusProgress.removeAttribute('max');
@@ -311,6 +338,7 @@ const engine = new Engine(GODOT_CONFIG);
 }());
 		</script>
 	
+<audio id="ph-boot-bgm" src="loading_bgm.wav" loop preload="auto"></audio>
 <div id="rotate-hint">
   <div style="font-size:42px;margin-bottom:12px;">📱 ↻</div>
   <div style="font-size:20px;font-weight:bold;margin-bottom:8px;">請將手機「橫放」開始 Pacific Hoops 2v2</div>
@@ -320,6 +348,40 @@ const engine = new Engine(GODOT_CONFIG);
 <script>
 document.addEventListener('contextmenu', function(e){ e.preventDefault(); }, false);
 window.addEventListener('orientationchange', function(){ if(window._dismissRotate) document.getElementById('rotate-hint').style.setProperty('display','none','important'); });
+
+(function(){
+  var bgm = document.getElementById('ph-boot-bgm');
+  var btn = document.getElementById('ph-music-btn');
+  if (!bgm) return;
+  bgm.volume = 0.72;
+  var started = false;
+  function tryPlay() {
+    if (started || window._phGameReady) return;
+    var p = bgm.play();
+    if (p && typeof p.then === 'function') {
+      p.then(function(){
+        started = true;
+        if (btn) { btn.textContent = '🎵 美式街頭配樂播放中'; btn.style.animation = 'none'; btn.style.borderColor = '#4ef2d8'; btn.style.color = '#8ffcf0'; }
+      }).catch(function(){});
+    }
+  }
+  tryPlay();
+  ['pointerdown', 'keydown', 'touchstart'].forEach(function(ev){
+    window.addEventListener(ev, tryPlay, { passive: true });
+  });
+  if (btn) btn.addEventListener('click', tryPlay);
+  window._fadeOutBootBgm = function() {
+    window._phGameReady = true;
+    var step = setInterval(function(){
+      if (!bgm || bgm.paused || bgm.volume <= 0.05) {
+        clearInterval(step);
+        if (bgm) { bgm.pause(); bgm.currentTime = 0; }
+        return;
+      }
+      bgm.volume = Math.max(0, bgm.volume - 0.12);
+    }, 45);
+  };
+})();
 </script>
 
 </body>
