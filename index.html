@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 	<head>
 		<meta charset="utf-8">
@@ -79,7 +79,106 @@ body {
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><style>body{background:#0b1322;touch-action:none;user-select:none;-webkit-user-select:none;}</style>
-	</head>
+	
+<style id="pacific-loading-style">
+#status {
+  position: fixed !important;
+  inset: 0 !important;
+  background: #0a101c url('loading_bg.jpg') center center / cover no-repeat !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  align-items: stretch !important;
+  padding: 0 !important;
+  z-index: 5000 !important;
+  transition: opacity 0.45s ease !important;
+}
+#status-splash, #status-progress { display: none !important; }
+#ph-top-title {
+  padding: 2.2vh 3.2vw 0;
+  pointer-events: none;
+  text-shadow: 0 3px 0 #9c1c26, 3px 0 0 #9c1c26, -2px -2px 0 #9c1c26, 0 6px 18px rgba(0,0,0,0.75);
+}
+#ph-top-title h1 {
+  margin: 0;
+  font-family: Impact, "Arial Black", sans-serif;
+  font-size: clamp(26px, 5.2vw, 64px);
+  letter-spacing: 2px;
+  color: #ffe856;
+  line-height: 1.02;
+}
+#ph-top-title p {
+  margin: 6px 0 0;
+  font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+  font-size: clamp(11px, 1.45vw, 18px);
+  font-weight: 700;
+  color: #c3f6ff;
+  text-shadow: 0 2px 6px rgba(8,14,26,0.95);
+}
+#ph-bottom-loader {
+  background: linear-gradient(to top, rgba(8,12,24,0.92) 0%, rgba(8,12,24,0.68) 65%, rgba(8,12,24,0) 100%);
+  padding: 36px 8vw 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+#ph-load-label {
+  width: 100%;
+  max-width: 920px;
+  font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+  font-size: clamp(12px, 1.35vw, 16px);
+  font-weight: 700;
+  color: #fff096;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.9);
+  text-align: left;
+}
+#ph-bar-outer {
+  width: 100%;
+  max-width: 920px;
+  height: clamp(14px, 2.2vh, 22px);
+  background: rgba(10,16,30,0.92);
+  border: 2px solid #ffda4c;
+  border-radius: 999px;
+  padding: 2px;
+  box-shadow: 0 0 18px rgba(255,218,76,0.35);
+  overflow: hidden;
+}
+#ph-bar-fill {
+  width: 6%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #30ecf8 0%, #6ef6b4 55%, #ffd638 100%);
+  box-shadow: 0 0 12px rgba(72,240,248,0.65);
+  transition: width 0.12s ease-out;
+}
+#ph-tip {
+  font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+  font-size: clamp(10px, 1.1vw, 13px);
+  color: #b9e4f2;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.95);
+  text-align: center;
+}
+#rotate-hint {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(10,16,28,0.94);
+  color: #ffe870;
+  font-family: "Microsoft JhengHei", sans-serif;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  padding: 24px;
+}
+@media (orientation: portrait) and (max-width: 900px) {
+  #rotate-hint { display: flex !important; }
+}
+</style>
+
+</head>
 	<body>
 		<canvas id="canvas">
 			Your browser does not support the canvas tag.
@@ -90,6 +189,16 @@ body {
 		</noscript>
 
 		<div id="status">
+<div id="ph-top-title">
+  <h1>PACIFIC HOOPS 2V2</h1>
+  <p>太平洋海灘 2 對 2 街頭鬥牛 ｜ 超能力絕招 × 雙語球評 × 中場啦啦隊</p>
+</div>
+<div id="ph-bottom-loader">
+  <div id="ph-load-label">LOADING PACIFIC COURT... 正在載入太平洋海灘球場與雙語球評語音 (0%)</div>
+  <div id="ph-bar-outer"><div id="ph-bar-fill"></div></div>
+  <div id="ph-tip">TIP：手機請橫放遊玩，左搖桿推到底自動衝刺、氣力 100% 按絕招發動特寫！</div>
+</div>
+
 			<img id="status-splash" src="index.png" alt="">
 			<progress id="status-progress"></progress>
 			<div id="status-notice"></div>
@@ -97,7 +206,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":18228352,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":22656784,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -194,15 +303,15 @@ const engine = new Engine(GODOT_CONFIG);
 	}
 }());
 		</script>
-	<div id="rotate-hint" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(10,16,28,0.94);color:#ffe870;font-family:sans-serif;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:24px;">
+	
+<div id="rotate-hint">
   <div style="font-size:42px;margin-bottom:12px;">📱 ↻</div>
   <div style="font-size:20px;font-weight:bold;margin-bottom:8px;">請將手機「橫放」開始 Pacific Hoops 2v2</div>
   <div style="font-size:14px;color:#a8e6f5;margin-bottom:20px;">橫向模式將自動開啟左手虛擬搖桿與右手投籃／傳球／大招按鈕</div>
   <button onclick="this.parentElement.style.display='none';window._dismissRotate=true;" style="background:#f5b428;color:#111;border:none;padding:10px 22px;border-radius:8px;font-weight:bold;font-size:15px;">仍要直式遊玩</button>
 </div>
-<style>@media (orientation:portrait) and (max-width:900px){#rotate-hint{display:flex !important;}}</style>
+
 <script>window.addEventListener('orientationchange',()=>{if(window._dismissRotate)document.getElementById('rotate-hint').style.setProperty('display','none','important');});</script>
 </body>
 </html>
-
 
