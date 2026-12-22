@@ -223,7 +223,8 @@ const engine = new Engine(GODOT_CONFIG);
 			return;
 		}
 		if (mode === 'hidden') {
-			statusOverlay.remove();
+			statusOverlay.style.opacity = '0';
+			setTimeout(function () { statusOverlay.remove(); }, 420);
 			initializing = false;
 			return;
 		}
@@ -289,12 +290,19 @@ const engine = new Engine(GODOT_CONFIG);
 		setStatusMode('progress');
 		engine.startGame({
 			'onProgress': function (current, total) {
+				var bar = document.getElementById('ph-bar-fill');
+				var lbl = document.getElementById('ph-load-label');
 				if (current > 0 && total > 0) {
 					statusProgress.value = current;
 					statusProgress.max = total;
+					var pct = Math.min(99, Math.max(5, Math.round((current / total) * 100)));
+					if (bar) bar.style.width = pct + '%';
+					if (lbl) lbl.textContent = 'LOADING PACIFIC COURT... 正在載入太平洋海灘球場與雙語球評語音 (' + pct + '%)';
 				} else {
 					statusProgress.removeAttribute('value');
 					statusProgress.removeAttribute('max');
+					if (bar) bar.style.width = '94%';
+					if (lbl) lbl.textContent = 'LOADING PACIFIC COURT... 正在啟動 16-bit 引擎與音訊...';
 				}
 			},
 		}).then(() => {
