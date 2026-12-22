@@ -91,7 +91,7 @@ body {
   align-items: stretch !important;
   padding: 0 !important;
   z-index: 5000 !important;
-  transition: opacity 0.45s ease !important;
+  transition: opacity 0.42s ease !important;
 }
 #status-splash, #status-progress { display: none !important; }
 #ph-top-title {
@@ -196,7 +196,7 @@ body {
 <div id="ph-bottom-loader">
   <div id="ph-load-label">LOADING PACIFIC COURT... 正在載入太平洋海灘球場與雙語球評語音 (0%)</div>
   <div id="ph-bar-outer"><div id="ph-bar-fill"></div></div>
-  <div id="ph-tip">TIP：手機請橫放遊玩，左搖桿推到底自動衝刺、氣力 100% 按絕招發動特寫！</div>
+  <div id="ph-tip">TIP：電腦支援滑鼠直覺玩（移動跑動／左鍵投籃灌籃／右鍵傳球抄截／滾輪過人／中鍵絕招）；手機請橫放遊玩！</div>
 </div>
 
 			<img id="status-splash" src="index.png" alt="">
@@ -206,7 +206,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":22656784,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":31079328,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -223,8 +223,7 @@ const engine = new Engine(GODOT_CONFIG);
 			return;
 		}
 		if (mode === 'hidden') {
-			statusOverlay.style.opacity = '0';
-			setTimeout(function () { statusOverlay.remove(); }, 420);
+			statusOverlay.style.opacity = '0'; setTimeout(function(){ statusOverlay.remove(); }, 420);
 			initializing = false;
 			return;
 		}
@@ -297,12 +296,12 @@ const engine = new Engine(GODOT_CONFIG);
 					statusProgress.max = total;
 					var pct = Math.min(99, Math.max(5, Math.round((current / total) * 100)));
 					if (bar) bar.style.width = pct + '%';
-					if (lbl) lbl.textContent = 'LOADING PACIFIC COURT... 正在載入太平洋海灘球場與雙語球評語音 (' + pct + '%)';
+					if (lbl) lbl.textContent = 'LOADING PACIFIC COURT... 正在載入高畫質球場與雙語球評語音 (' + pct + '%)';
 				} else {
 					statusProgress.removeAttribute('value');
 					statusProgress.removeAttribute('max');
 					if (bar) bar.style.width = '94%';
-					if (lbl) lbl.textContent = 'LOADING PACIFIC COURT... 正在啟動 16-bit 引擎與音訊...';
+					if (lbl) lbl.textContent = 'LOADING PACIFIC COURT... 正在啟動高畫質引擎與音訊...';
 				}
 			},
 		}).then(() => {
@@ -318,8 +317,11 @@ const engine = new Engine(GODOT_CONFIG);
   <div style="font-size:14px;color:#a8e6f5;margin-bottom:20px;">橫向模式將自動開啟左手虛擬搖桿與右手投籃／傳球／大招按鈕</div>
   <button onclick="this.parentElement.style.display='none';window._dismissRotate=true;" style="background:#f5b428;color:#111;border:none;padding:10px 22px;border-radius:8px;font-weight:bold;font-size:15px;">仍要直式遊玩</button>
 </div>
+<script>
+document.addEventListener('contextmenu', function(e){ e.preventDefault(); }, false);
+window.addEventListener('orientationchange', function(){ if(window._dismissRotate) document.getElementById('rotate-hint').style.setProperty('display','none','important'); });
+</script>
 
-<script>window.addEventListener('orientationchange',()=>{if(window._dismissRotate)document.getElementById('rotate-hint').style.setProperty('display','none','important');});</script>
 </body>
 </html>
 
