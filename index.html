@@ -121,15 +121,10 @@ html, body {
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain !important;
   object-position: center center;
   z-index: 1;
   pointer-events: none;
-}
-@media (max-aspect-ratio: 4/3) {
-  #ph-bg-main {
-    object-fit: contain;
-  }
 }
 #status-splash, #status-progress { display: none !important; }
 #ph-top-row {
@@ -391,7 +386,23 @@ const engine = new Engine(GODOT_CONFIG);
 </div>
 <script>
 document.addEventListener('contextmenu', function(e){ e.preventDefault(); }, false);
-window.addEventListener('orientationchange', function(){ if(window._dismissRotate) document.getElementById('rotate-hint').style.setProperty('display','none','important'); });
+function _phSyncViewport() {
+  var vw = (window.visualViewport ? window.visualViewport.width : window.innerWidth) || window.innerWidth;
+  var vh = (window.visualViewport ? window.visualViewport.height : window.innerHeight) || window.innerHeight;
+  var st = document.getElementById('status');
+  if (st) {
+    st.style.width = vw + 'px';
+    st.style.height = vh + 'px';
+  }
+}
+_phSyncViewport();
+window.addEventListener('resize', _phSyncViewport);
+if (window.visualViewport) window.visualViewport.addEventListener('resize', _phSyncViewport);
+window.addEventListener('orientationchange', function(){
+  if(window._dismissRotate) document.getElementById('rotate-hint').style.setProperty('display','none','important');
+  setTimeout(function(){ _phSyncViewport(); window.dispatchEvent(new Event('resize')); }, 120);
+  setTimeout(function(){ _phSyncViewport(); window.dispatchEvent(new Event('resize')); }, 420);
+});
 
 (function(){
   var bgm = document.getElementById('ph-boot-bgm');
