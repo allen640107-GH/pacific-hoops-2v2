@@ -262,7 +262,7 @@ html, body {
 <div id="ph-bottom-loader">
   <div id="ph-load-label">LOADING PACIFIC COURT... 正在載入高畫質球場與美式街頭原聲帶 (0%)</div>
   <div id="ph-bar-outer"><div id="ph-bar-fill"></div></div>
-  <div id="ph-tip">TIP：電腦支援滑鼠直覺玩（移動跑動／左鍵投籃灌籃／右鍵傳球抄截／滾輪過人／中鍵絕招）；手機請橫放遊玩！</div>
+  <div id="ph-tip">TIP：電腦支援滑鼠直覺玩（移動跑動／左鍵投籃灌籃／右鍵傳球抄截／滾輪下過人／滾輪上推或側鍵或左右鍵開絕招）；手機請橫放遊玩！</div>
 </div>
 
 			<img id="status-splash" src="index.png" alt="">
@@ -272,7 +272,7 @@ html, body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":50571072,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":50572544,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -386,6 +386,8 @@ const engine = new Engine(GODOT_CONFIG);
 </div>
 <script>
 document.addEventListener('contextmenu', function(e){ e.preventDefault(); }, false);
+document.addEventListener('mousedown', function(e){ if (e.button === 1) { e.preventDefault(); } }, false);
+document.addEventListener('auxclick', function(e){ if (e.button === 1) { e.preventDefault(); } }, false);
 function _phSyncViewport() {
   var vw = (window.visualViewport ? window.visualViewport.width : window.innerWidth) || window.innerWidth;
   var vh = (window.visualViewport ? window.visualViewport.height : window.innerHeight) || window.innerHeight;
