@@ -312,6 +312,190 @@ html, body {
   font-size: 12px;
   line-height: 1.55;
 }
+/* --- OPENING INTRO CINEMATIC PLAYER & DYNAMIC ARCADE TRANSITION --- */
+#ph-intro-layer {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 6000;
+  background: #03060e;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#ph-intro-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #03060e;
+  transform: scale(1) translate3d(0, 0, 0);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease, filter 0.26s ease;
+}
+#ph-intro-layer.ph-exiting #ph-intro-video {
+  transform: scale(1.22) translate3d(0, 0, 0);
+  filter: brightness(1.9) contrast(1.25);
+  opacity: 0;
+}
+#ph-intro-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 6010;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: max(14px, 2.2vh) max(16px, 2.6vw);
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(4,8,18,0.72) 0%, rgba(4,8,18,0) 100%);
+}
+#ph-intro-unmute {
+  display: none;
+  pointer-events: auto;
+  background: rgba(14, 22, 42, 0.90);
+  color: #ffe856;
+  border: 2px solid #ffe856;
+  border-radius: 999px;
+  padding: 9px 18px;
+  font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+  font-size: clamp(12px, 1.4vw, 15px);
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 0 20px rgba(255, 232, 86, 0.48);
+  animation: phPulse 1.2s infinite ease-in-out;
+}
+#ph-intro-skip {
+  margin-left: auto;
+  pointer-events: auto;
+  background: linear-gradient(135deg, rgba(16,28,54,0.92) 0%, rgba(10,18,36,0.94) 100%);
+  color: #fff6b0;
+  border: 2px solid #ffd848;
+  border-radius: 999px;
+  padding: 9px 20px;
+  font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+  font-size: clamp(12px, 1.45vw, 16px);
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  cursor: pointer;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.55), 0 0 16px rgba(255, 216, 72, 0.36);
+  transition: transform 0.14s ease, background 0.14s ease;
+}
+#ph-intro-skip:hover, #ph-intro-skip:active {
+  transform: scale(1.06);
+  background: linear-gradient(135deg, #f6b91c 0%, #ff7b1c 100%);
+  color: #0b101d;
+  border-color: #ffffff;
+}
+#ph-intro-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6010;
+  padding: 26px max(18px, 3vw) max(14px, 2.2vh);
+  background: linear-gradient(to top, rgba(4,8,18,0.82) 0%, rgba(4,8,18,0) 100%);
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#ph-intro-hint {
+  font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+  font-size: clamp(11px, 1.25vw, 14px);
+  font-weight: 700;
+  color: rgba(215, 248, 255, 0.92);
+  text-shadow: 0 2px 6px rgba(0,0,0,0.95);
+  text-align: center;
+  transition: opacity 0.5s ease;
+}
+#ph-intro-prog-track {
+  width: 100%;
+  height: 5px;
+  background: rgba(255,255,255,0.18);
+  border-radius: 999px;
+  overflow: hidden;
+}
+#ph-intro-prog-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #2ef2f8 0%, #6ef6b4 55%, #ffd848 100%);
+  box-shadow: 0 0 10px rgba(46, 242, 248, 0.75);
+  transition: width 0.12s linear;
+}
+#ph-trans-layer {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 6500;
+  pointer-events: none;
+  overflow: hidden;
+}
+#ph-trans-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(255,252,214,0.96) 0%, rgba(56,242,255,0.72) 45%, rgba(255,204,48,0.0) 80%);
+  opacity: 0;
+  transform: scale(0.45);
+}
+#ph-trans-speedlines {
+  position: absolute;
+  inset: -40%;
+  background: repeating-conic-gradient(from 0deg, rgba(255,232,86,0.34) 0deg 4deg, transparent 4deg 14deg, rgba(46,242,248,0.28) 14deg 17deg, transparent 17deg 28deg);
+  opacity: 0;
+  transform: scale(0.75) rotate(0deg);
+}
+.ph-shutter {
+  position: absolute;
+  left: -25%;
+  width: 150%;
+  height: 62%;
+  background: linear-gradient(90deg, #071022 0%, #102446 50%, #071022 100%);
+  will-change: transform;
+}
+#ph-shutter-top {
+  top: -8%;
+  border-bottom: 6px solid #ffd842;
+  box-shadow: 0 8px 28px rgba(255, 216, 66, 0.55);
+  transform: skewY(-6deg) translateY(0%);
+}
+#ph-shutter-bot {
+  bottom: -8%;
+  border-top: 6px solid #2ef2f8;
+  box-shadow: 0 -8px 28px rgba(46, 242, 248, 0.55);
+  transform: skewY(-6deg) translateY(0%);
+}
+#ph-trans-layer.ph-go #ph-trans-flash {
+  animation: phFlashBurst 0.58s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+#ph-trans-layer.ph-go #ph-trans-speedlines {
+  animation: phSpeedSpin 0.58s ease-out forwards;
+}
+#ph-trans-layer.ph-go #ph-shutter-top {
+  animation: phShutterUp 0.56s 0.08s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+#ph-trans-layer.ph-go #ph-shutter-bot {
+  animation: phShutterDown 0.56s 0.08s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes phFlashBurst {
+  0% { opacity: 0.95; transform: scale(0.45); }
+  32% { opacity: 0.85; transform: scale(1.25); }
+  100% { opacity: 0; transform: scale(1.75); }
+}
+@keyframes phSpeedSpin {
+  0% { opacity: 0.92; transform: scale(0.82) rotate(0deg); }
+  100% { opacity: 0; transform: scale(1.45) rotate(26deg); }
+}
+@keyframes phShutterUp {
+  0% { transform: skewY(-6deg) translateY(0%); }
+  100% { transform: skewY(-6deg) translateY(-135%); }
+}
+@keyframes phShutterDown {
+  0% { transform: skewY(-6deg) translateY(0%); }
+  100% { transform: skewY(-6deg) translateY(135%); }
+}
 </style>
 
 </head>
@@ -347,7 +531,7 @@ html, body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":50783248,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":50786272,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -364,7 +548,7 @@ const engine = new Engine(GODOT_CONFIG);
 			return;
 		}
 		if (mode === 'hidden') {
-			if(window._fadeOutBootBgm) window._fadeOutBootBgm(); if(window._phSetState) window._phSetState('title',''); statusOverlay.style.opacity = '0'; setTimeout(function(){ statusOverlay.remove(); }, 420);
+			if(window._fadeOutBootBgm) window._fadeOutBootBgm(); if(window._phStartIntroIfNeeded) window._phStartIntroIfNeeded(); statusOverlay.style.opacity = '0'; setTimeout(function(){ statusOverlay.remove(); }, 420);
 			initializing = false;
 			return;
 		}
@@ -453,6 +637,23 @@ const engine = new Engine(GODOT_CONFIG);
 		</script>
 	
 <audio id="ph-boot-bgm" src="loading_bgm.wav" loop preload="auto"></audio>
+<div id="ph-intro-layer">
+  <video id="ph-intro-video" src="intro_movie.mp4" playsinline webkit-playsinline preload="auto"></video>
+  <div id="ph-intro-top">
+    <button id="ph-intro-unmute" type="button">🔊 點擊開啟片頭音效</button>
+    <button id="ph-intro-skip" type="button">⏭ 跳過片頭 SKIP</button>
+  </div>
+  <div id="ph-intro-bottom">
+    <div id="ph-intro-hint">手勢操作：雙擊畫面 ／ 向上滑動 ／ 按 [ESC / 空白] 或點右上角 即可跳過片頭</div>
+    <div id="ph-intro-prog-track"><div id="ph-intro-prog-fill"></div></div>
+  </div>
+</div>
+<div id="ph-trans-layer">
+  <div id="ph-shutter-top" class="ph-shutter"></div>
+  <div id="ph-shutter-bot" class="ph-shutter"></div>
+  <div id="ph-trans-speedlines"></div>
+  <div id="ph-trans-flash"></div>
+</div>
 <div id="rotate-hint">
   <div style="font-size:42px;margin-bottom:12px;">📱 ↻</div>
   <div style="font-size:20px;font-weight:bold;margin-bottom:8px;">請將手機「橫放」開始 Pacific Hoops 2v2</div>
@@ -504,6 +705,11 @@ const engine = new Engine(GODOT_CONFIG);
   </div>
 </div>
 <script>
+// Decide upfront before Godot boots whether Opening Intro Cinematic will play (bypass only for direct ?room= invite or ?admin=1!)
+window._phShouldPlayIntro = (location.search.indexOf('room=') < 0 && location.search.indexOf('admin=1') < 0);
+window._phIntroActive = window._phShouldPlayIntro;
+window._phIntroDoneSeq = 0;
+
 document.addEventListener('contextmenu', function(e){ e.preventDefault(); }, false);
 document.addEventListener('mousedown', function(e){ if (e.button === 1) { e.preventDefault(); } }, false);
 document.addEventListener('auxclick', function(e){ if (e.button === 1) { e.preventDefault(); } }, false);
@@ -556,6 +762,194 @@ window.addEventListener('orientationchange', function(){
       }
       bgm.volume = Math.max(0, bgm.volume - 0.12);
     }, 45);
+  };
+})();
+
+(function(){
+  // --- OPENING INTRO CINEMATIC CONTROLLER (Skip Button + Double-Tap / Swipe Gestures + Dynamic Arcade Transition!) ---
+  var layer = document.getElementById('ph-intro-layer');
+  var video = document.getElementById('ph-intro-video');
+  var skipBtn = document.getElementById('ph-intro-skip');
+  var unmuteBtn = document.getElementById('ph-intro-unmute');
+  var hintEl = document.getElementById('ph-intro-hint');
+  var progFill = document.getElementById('ph-intro-prog-fill');
+  var transLayer = document.getElementById('ph-trans-layer');
+  if (!layer || !video) return;
+
+  var playingIntro = false;
+  var exiting = false;
+  var hintTimer = null;
+  var lastTapTime = 0;
+  var touchStartX = 0, touchStartY = 0, trackingSwipe = false;
+
+  function showHintBriefly() {
+    if (!hintEl) return;
+    hintEl.style.opacity = '1';
+    if (hintTimer) clearTimeout(hintTimer);
+    hintTimer = setTimeout(function(){ if (hintEl) hintEl.style.opacity = '0.35'; }, 4200);
+  }
+
+  function finishIntro(reason) {
+    if (!playingIntro || exiting) return;
+    exiting = true;
+    playingIntro = false;
+    layer.classList.add('ph-exiting');
+    try { video.pause(); } catch(e) {}
+
+    // Fire 3-Stage Arcade Transition: Zoom-Punch Flash + Speedlines + Diagonal Shutter Slash!
+    if (transLayer) {
+      transLayer.classList.remove('ph-go');
+      transLayer.style.display = 'block';
+      void transLayer.offsetWidth;
+      transLayer.classList.add('ph-go');
+    }
+
+    // At 150ms peak flash, hand off cleanly to Godot TitleOverlay Dynamic Slam-In & Menu BGM!
+    setTimeout(function(){
+      window._phIntroActive = false;
+      window._phIntroDoneSeq = (window._phIntroDoneSeq || 0) + 1;
+      if (window._phSetState) window._phSetState('title', '');
+      var canvas = document.getElementById('canvas');
+      if (canvas && canvas.focus) { try { canvas.focus(); } catch(e) {} }
+    }, 150);
+
+    // Cleanly remove transition overlays once shutters finish slashing open
+    setTimeout(function(){
+      layer.style.display = 'none';
+      layer.classList.remove('ph-exiting');
+      video.style.transform = '';
+      if (transLayer) {
+        transLayer.style.display = 'none';
+        transLayer.classList.remove('ph-go');
+      }
+      exiting = false;
+    }, 640);
+  }
+
+  function startIntro(forceUnmuted) {
+    if (playingIntro) return;
+    exiting = false;
+    playingIntro = true;
+    window._phIntroActive = true;
+    layer.classList.remove('ph-exiting');
+    layer.style.display = 'flex';
+    video.style.transform = '';
+    if (progFill) progFill.style.width = '0%';
+    if (unmuteBtn) unmuteBtn.style.display = 'none';
+    showHintBriefly();
+
+    try { video.currentTime = 0; } catch(e) {}
+    video.muted = false;
+    video.volume = 0.92;
+    var p = video.play();
+    if (p && typeof p.then === 'function') {
+      p.then(function(){
+        if (unmuteBtn) unmuteBtn.style.display = 'none';
+      }).catch(function(){
+        // Browser blocked unmuted autoplay on cold load -> seamlessly start muted + show glowing sound unlock pill!
+        video.muted = true;
+        if (unmuteBtn) unmuteBtn.style.display = 'inline-block';
+        var p2 = video.play();
+        if (p2 && typeof p2.catch === 'function') {
+          p2.catch(function(){ finishIntro('autoplay_blocked'); });
+        }
+      });
+    }
+  }
+
+  video.addEventListener('timeupdate', function(){
+    if (video.duration > 0 && progFill) {
+      var pct = Math.min(100, (video.currentTime / video.duration) * 100);
+      progFill.style.width = pct.toFixed(1) + '%';
+    }
+  });
+  video.addEventListener('ended', function(){ finishIntro('ended'); });
+  video.addEventListener('error', function(){ finishIntro('error'); });
+
+  if (skipBtn) {
+    skipBtn.addEventListener('click', function(e){
+      e.preventDefault(); e.stopPropagation();
+      finishIntro('skip_btn');
+    });
+  }
+  if (unmuteBtn) {
+    unmuteBtn.addEventListener('click', function(e){
+      e.preventDefault(); e.stopPropagation();
+      video.muted = false;
+      video.volume = 0.92;
+      unmuteBtn.style.display = 'none';
+      video.play().catch(function(){});
+    });
+  }
+
+  // Gesture 1 & 2: Double-Tap/Double-Click OR Swipe-Up / Swipe-Left to skip!
+  layer.addEventListener('pointerdown', function(e){
+    if (!playingIntro || exiting) return;
+    if (e.target === skipBtn || e.target === unmuteBtn) return;
+    touchStartX = e.clientX;
+    touchStartY = e.clientY;
+    trackingSwipe = true;
+    showHintBriefly();
+    if (video.muted) {
+      video.muted = false;
+      video.volume = 0.92;
+      if (unmuteBtn) unmuteBtn.style.display = 'none';
+    }
+    var now = Date.now();
+    if (now - lastTapTime < 340) {
+      lastTapTime = 0;
+      trackingSwipe = false;
+      finishIntro('double_tap');
+    } else {
+      lastTapTime = now;
+    }
+  });
+
+  layer.addEventListener('pointermove', function(e){
+    if (!trackingSwipe || !playingIntro || exiting) return;
+    var dx = e.clientX - touchStartX;
+    var dy = e.clientY - touchStartY;
+    if (dy < -14 || dx < -18) {
+      var nx = Math.max(-90, Math.min(0, dx * 0.45));
+      var ny = Math.max(-90, Math.min(0, dy * 0.45));
+      video.style.transform = 'translate3d(' + nx + 'px,' + ny + 'px,0) scale(0.98)';
+    }
+  });
+
+  layer.addEventListener('pointerup', function(e){
+    if (!trackingSwipe || !playingIntro || exiting) return;
+    trackingSwipe = false;
+    var dx = e.clientX - touchStartX;
+    var dy = e.clientY - touchStartY;
+    if (dy <= -65 || dx <= -75) {
+      finishIntro('swipe');
+    } else {
+      video.style.transform = '';
+    }
+  });
+
+  // Keyboard shortcuts: ESC / Space / Enter skip intro cleanly (capturing phase prevents leaking Enter to Godot!)
+  window.addEventListener('keydown', function(e){
+    if (!playingIntro || exiting) return;
+    if (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+      finishIntro('key');
+    }
+  }, true);
+
+  window._phStartIntroIfNeeded = function() {
+    if (window._phShouldPlayIntro) {
+      window._phShouldPlayIntro = false;
+      startIntro(false);
+    } else {
+      window._phIntroActive = false;
+      if (window._phSetState) window._phSetState('title', '');
+    }
+  };
+  window._phReplayIntro = function() {
+    startIntro(true);
   };
 })();
 
