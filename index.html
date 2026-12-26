@@ -352,20 +352,57 @@ html, body {
   pointer-events: none;
   background: linear-gradient(to bottom, rgba(4,8,18,0.72) 0%, rgba(4,8,18,0) 100%);
 }
-#ph-intro-unmute {
-  display: none;
+#ph-intro-sound {
   pointer-events: auto;
-  background: rgba(14, 22, 42, 0.90);
-  color: #ffe856;
-  border: 2px solid #ffe856;
+  background: rgba(12, 22, 42, 0.90);
+  color: #86fff0;
+  border: 2px solid #3cf2e2;
   border-radius: 999px;
   padding: 9px 18px;
   font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
   font-size: clamp(12px, 1.4vw, 15px);
   font-weight: 800;
   cursor: pointer;
-  box-shadow: 0 0 20px rgba(255, 232, 86, 0.48);
-  animation: phPulse 1.2s infinite ease-in-out;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5), 0 0 14px rgba(60, 242, 226, 0.35);
+  transition: transform 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+#ph-intro-sound.ph-muted {
+  color: #ff9c9c;
+  border-color: #ff6b6b;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+}
+#ph-intro-sound:hover, #ph-intro-sound:active { transform: scale(1.06); }
+#ph-intro-tap-gate {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 6008;
+  background: radial-gradient(circle at center, rgba(6,12,26,0.38) 0%, rgba(4,8,18,0.72) 100%);
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 14px;
+  cursor: pointer;
+}
+#ph-intro-play-pill {
+  background: linear-gradient(135deg, #ffd842 0%, #ff8c1a 100%);
+  color: #09101d;
+  border: 3px solid #ffffff;
+  border-radius: 999px;
+  padding: 15px 34px;
+  font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+  font-size: clamp(16px, 2.2vw, 24px);
+  font-weight: 900;
+  letter-spacing: 0.8px;
+  box-shadow: 0 8px 34px rgba(255, 200, 48, 0.55), 0 0 28px rgba(46, 242, 248, 0.45);
+  animation: phPulse 1.25s infinite ease-in-out;
+}
+#ph-intro-play-sub {
+  font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+  font-size: clamp(12px, 1.35vw, 15px);
+  font-weight: 700;
+  color: #d6f8ff;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.95);
 }
 #ph-intro-skip {
   margin-left: auto;
@@ -639,8 +676,12 @@ const engine = new Engine(GODOT_CONFIG);
 <audio id="ph-boot-bgm" src="loading_bgm.wav" loop preload="auto"></audio>
 <div id="ph-intro-layer">
   <video id="ph-intro-video" src="intro_movie.mp4" playsinline webkit-playsinline preload="auto"></video>
+  <div id="ph-intro-tap-gate">
+    <div id="ph-intro-play-pill">🔊 點擊開始播放片頭（開啟音樂）</div>
+    <div id="ph-intro-play-sub">點擊畫面立即以原聲播放 ｜ 或點右上角直接跳過</div>
+  </div>
   <div id="ph-intro-top">
-    <button id="ph-intro-unmute" type="button">🔊 點擊開啟片頭音效</button>
+    <button id="ph-intro-sound" type="button">🔊 音樂：開</button>
     <button id="ph-intro-skip" type="button">⏭ 跳過片頭 SKIP</button>
   </div>
   <div id="ph-intro-bottom">
@@ -749,9 +790,9 @@ window.addEventListener('orientationchange', function(){
   }
   tryPlay();
   ['pointerdown', 'keydown', 'touchstart'].forEach(function(ev){
-    window.addEventListener(ev, tryPlay, { passive: true });
+    window.addEventListener(ev, function(){ window._phUserInteracted = true; tryPlay(); }, { passive: true });
   });
-  if (btn) btn.addEventListener('click', tryPlay);
+  if (btn) btn.addEventListener('click', function(){ window._phUserInteracted = true; tryPlay(); });
   window._fadeOutBootBgm = function() {
     window._phGameReady = true;
     var step = setInterval(function(){
@@ -766,11 +807,12 @@ window.addEventListener('orientationchange', function(){
 })();
 
 (function(){
-  // --- OPENING INTRO CINEMATIC CONTROLLER (Skip Button + Double-Tap / Swipe Gestures + Dynamic Arcade Transition!) ---
+  // --- OPENING INTRO CINEMATIC CONTROLLER (Default Sound ON + Mute Toggle + Skip Button + Gestures + Dynamic Transition!) ---
   var layer = document.getElementById('ph-intro-layer');
   var video = document.getElementById('ph-intro-video');
   var skipBtn = document.getElementById('ph-intro-skip');
-  var unmuteBtn = document.getElementById('ph-intro-unmute');
+  var soundBtn = document.getElementById('ph-intro-sound');
+  var tapGate = document.getElementById('ph-intro-tap-gate');
   var hintEl = document.getElementById('ph-intro-hint');
   var progFill = document.getElementById('ph-intro-prog-fill');
   var transLayer = document.getElementById('ph-trans-layer');
@@ -778,9 +820,21 @@ window.addEventListener('orientationchange', function(){
 
   var playingIntro = false;
   var exiting = false;
+  var waitingSoundTap = false;
   var hintTimer = null;
   var lastTapTime = 0;
   var touchStartX = 0, touchStartY = 0, trackingSwipe = false;
+
+  function syncSoundBtn() {
+    if (!soundBtn) return;
+    if (video.muted) {
+      soundBtn.textContent = '🔇 音樂：關';
+      soundBtn.classList.add('ph-muted');
+    } else {
+      soundBtn.textContent = '🔊 音樂：開';
+      soundBtn.classList.remove('ph-muted');
+    }
+  }
 
   function showHintBriefly() {
     if (!hintEl) return;
@@ -793,6 +847,8 @@ window.addEventListener('orientationchange', function(){
     if (!playingIntro || exiting) return;
     exiting = true;
     playingIntro = false;
+    waitingSoundTap = false;
+    if (tapGate) tapGate.style.display = 'none';
     layer.classList.add('ph-exiting');
     try { video.pause(); } catch(e) {}
 
@@ -826,6 +882,27 @@ window.addEventListener('orientationchange', function(){
     }, 640);
   }
 
+  function startUnmutedPlayback(resetStart) {
+    waitingSoundTap = false;
+    if (tapGate) tapGate.style.display = 'none';
+    if (resetStart) { try { video.currentTime = 0; } catch(e) {} }
+    video.muted = false;
+    video.volume = 1.0;
+    syncSoundBtn();
+    var p = video.play();
+    if (p && typeof p.then === 'function') {
+      p.then(function(){
+        syncSoundBtn();
+      }).catch(function(){
+        // Browser policy blocked unmuted playback before first user gesture -> show crisp 1-tap full-sound launch gate!
+        waitingSoundTap = true;
+        try { if (video.currentTime < 0.4) video.currentTime = 0.8; } catch(e) {}
+        if (tapGate) tapGate.style.display = 'flex';
+        syncSoundBtn();
+      });
+    }
+  }
+
   function startIntro(forceUnmuted) {
     if (playingIntro) return;
     exiting = false;
@@ -835,26 +912,8 @@ window.addEventListener('orientationchange', function(){
     layer.style.display = 'flex';
     video.style.transform = '';
     if (progFill) progFill.style.width = '0%';
-    if (unmuteBtn) unmuteBtn.style.display = 'none';
     showHintBriefly();
-
-    try { video.currentTime = 0; } catch(e) {}
-    video.muted = false;
-    video.volume = 0.92;
-    var p = video.play();
-    if (p && typeof p.then === 'function') {
-      p.then(function(){
-        if (unmuteBtn) unmuteBtn.style.display = 'none';
-      }).catch(function(){
-        // Browser blocked unmuted autoplay on cold load -> seamlessly start muted + show glowing sound unlock pill!
-        video.muted = true;
-        if (unmuteBtn) unmuteBtn.style.display = 'inline-block';
-        var p2 = video.play();
-        if (p2 && typeof p2.catch === 'function') {
-          p2.catch(function(){ finishIntro('autoplay_blocked'); });
-        }
-      });
-    }
+    startUnmutedPlayback(true);
   }
 
   video.addEventListener('timeupdate', function(){
@@ -866,35 +925,42 @@ window.addEventListener('orientationchange', function(){
   video.addEventListener('ended', function(){ finishIntro('ended'); });
   video.addEventListener('error', function(){ finishIntro('error'); });
 
+  if (tapGate) {
+    tapGate.addEventListener('click', function(e){
+      e.preventDefault(); e.stopPropagation();
+      window._phUserInteracted = true;
+      startUnmutedPlayback(true);
+    });
+  }
   if (skipBtn) {
     skipBtn.addEventListener('click', function(e){
       e.preventDefault(); e.stopPropagation();
       finishIntro('skip_btn');
     });
   }
-  if (unmuteBtn) {
-    unmuteBtn.addEventListener('click', function(e){
+  if (soundBtn) {
+    soundBtn.addEventListener('click', function(e){
       e.preventDefault(); e.stopPropagation();
-      video.muted = false;
-      video.volume = 0.92;
-      unmuteBtn.style.display = 'none';
-      video.play().catch(function(){});
+      window._phUserInteracted = true;
+      if (waitingSoundTap) {
+        startUnmutedPlayback(true);
+        return;
+      }
+      video.muted = !video.muted;
+      if (!video.muted) video.volume = 1.0;
+      syncSoundBtn();
+      if (video.paused) video.play().catch(function(){});
     });
   }
 
   // Gesture 1 & 2: Double-Tap/Double-Click OR Swipe-Up / Swipe-Left to skip!
   layer.addEventListener('pointerdown', function(e){
     if (!playingIntro || exiting) return;
-    if (e.target === skipBtn || e.target === unmuteBtn) return;
+    if (e.target === skipBtn || e.target === soundBtn || (tapGate && tapGate.contains(e.target))) return;
     touchStartX = e.clientX;
     touchStartY = e.clientY;
     trackingSwipe = true;
     showHintBriefly();
-    if (video.muted) {
-      video.muted = false;
-      video.volume = 0.92;
-      if (unmuteBtn) unmuteBtn.style.display = 'none';
-    }
     var now = Date.now();
     if (now - lastTapTime < 340) {
       lastTapTime = 0;
