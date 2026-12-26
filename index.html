@@ -554,7 +554,7 @@ const engine = new Engine(GODOT_CONFIG);
 			return;
 		}
 		if (mode === 'hidden') {
-			if(window._fadeOutBootBgm) window._fadeOutBootBgm(); if(window._phStartIntroIfNeeded) window._phStartIntroIfNeeded(); statusOverlay.style.opacity = '0'; setTimeout(function(){ statusOverlay.remove(); }, 420);
+			if(window._fadeOutBootBgm) window._fadeOutBootBgm(window._phShouldPlayIntro === true); if(window._phStartIntroIfNeeded) window._phStartIntroIfNeeded(); statusOverlay.style.opacity = '0'; setTimeout(function(){ statusOverlay.remove(); }, 420);
 			initializing = false;
 			return;
 		}
@@ -758,8 +758,12 @@ window.addEventListener('orientationchange', function(){
     window.addEventListener(ev, function(){ window._phUserInteracted = true; tryPlay(); }, { passive: true });
   });
   if (btn) btn.addEventListener('click', function(){ window._phUserInteracted = true; tryPlay(); });
-  window._fadeOutBootBgm = function() {
+  window._fadeOutBootBgm = function(immediate) {
     window._phGameReady = true;
+    if (immediate) {
+      if (bgm) { try { bgm.pause(); bgm.currentTime = 0; } catch(e) {} }
+      return;
+    }
     var step = setInterval(function(){
       if (!bgm || bgm.paused || bgm.volume <= 0.05) {
         clearInterval(step);
@@ -785,11 +789,13 @@ window.addEventListener('orientationchange', function(){
   var playingIntro = false;
   var exiting = false;
   var introStartedAt = 0;
+  var lastUnmuteAt = 0;
   var browserForcedMute = false;
   var userExplicitMute = false;
   var hintTimer = null;
   var lastTapTime = 0;
   var touchStartX = 0, touchStartY = 0, trackingSwipe = false;
+  var didSwipeThisTouch = false;
 
   function syncSoundBtn() {
     if (!soundBtn) return;
@@ -807,6 +813,41 @@ window.addEventListener('orientationchange', function(){
     hintEl.style.opacity = '1';
     if (hintTimer) clearTimeout(hintTimer);
     hintTimer = setTimeout(function(){ if (hintEl) hintEl.style.opacity = '0.35'; }, 4200);
+  }
+
+  // Safely unlock & guarantee video keeps playing inside a trusted click/touchend user gesture!
+  function ensurePlayingWithAudio(allowFallbackMute) {
+    if (!playingIntro || exiting) return;
+    video.muted = false;
+    video.volume = 1.0;
+    browserForcedMute = false;
+    userExplicitMute = false;
+    lastUnmuteAt = Date.now();
+    lastTapTime = 0;
+    syncSoundBtn();
+
+    // Always call play() unconditionally so mobile Chrome/Safari NEVER auto-pauses when unmuting!
+    var p = video.play();
+    if (p && typeof p.then === 'function') {
+      p.then(function(){
+        browserForcedMute = false;
+        syncSoundBtn();
+      }).catch(function(err){
+        if (!playingIntro || exiting) return;
+        if (err && err.name === 'AbortError') {
+          setTimeout(function(){
+            if (playingIntro && !exiting && video.paused) video.play().catch(function(){});
+          }, 100);
+          return;
+        }
+        if (allowFallbackMute) {
+          browserForcedMute = true;
+          video.muted = true;
+          syncSoundBtn();
+          video.play().catch(function(){});
+        }
+      });
+    }
   }
 
   function finishIntro(reason) {
@@ -852,8 +893,10 @@ window.addEventListener('orientationchange', function(){
     exiting = false;
     playingIntro = true;
     introStartedAt = Date.now();
+    lastUnmuteAt = 0;
     lastTapTime = 0;
     trackingSwipe = false;
+    didSwipeThisTouch = false;
     browserForcedMute = false;
     userExplicitMute = false;
     window._phIntroActive = true;
@@ -864,45 +907,7 @@ window.addEventListener('orientationchange', function(){
     showHintBriefly();
 
     try { video.currentTime = 0; } catch(e) {}
-    video.muted = false;
-    video.volume = 1.0;
-    syncSoundBtn();
-
-    // Always try FULL SOUND autoplay immediately! NEVER auto-skip on AbortError or autoplay rejection!
-    var p = video.play();
-    if (p && typeof p.then === 'function') {
-      p.then(function(){
-        browserForcedMute = false;
-        syncSoundBtn();
-      }).catch(function(err){
-        if (!playingIntro || exiting) return;
-        if (err && err.name === 'AbortError') {
-          setTimeout(function(){
-            if (playingIntro && !exiting && video.paused) video.play().catch(function(){});
-          }, 120);
-          return;
-        }
-        // Browser policy blocked unmuted autoplay on zero-touch cold load -> NEVER skip and NEVER block with a play button!
-        browserForcedMute = true;
-        video.muted = true;
-        syncSoundBtn();
-        var p2 = video.play();
-        if (p2 && typeof p2.catch === 'function') {
-          p2.catch(function(){});
-        }
-      });
-    }
-  }
-
-  function autoUnlockIfBrowserMuted() {
-    if (!playingIntro || exiting) return;
-    if (browserForcedMute && !userExplicitMute && video.muted) {
-      browserForcedMute = false;
-      video.muted = false;
-      video.volume = 1.0;
-      syncSoundBtn();
-      if (video.paused) video.play().catch(function(){});
-    }
+    ensurePlayingWithAudio(true);
   }
 
   video.addEventListener('timeupdate', function(){
@@ -910,6 +915,21 @@ window.addEventListener('orientationchange', function(){
       var pct = Math.min(100, (video.currentTime / video.duration) * 100);
       progFill.style.width = pct.toFixed(1) + '%';
     }
+  });
+  // Safety watchdog: if mobile browser unexpectedly pauses video mid-playback (e.g. audio policy hiccup), auto-resume!
+  video.addEventListener('pause', function(){
+    if (!playingIntro || exiting || video.ended) return;
+    setTimeout(function(){
+      if (!playingIntro || exiting || video.ended || !video.paused) return;
+      video.play().catch(function(){
+        if (playingIntro && !exiting && !video.ended) {
+          browserForcedMute = true;
+          video.muted = true;
+          syncSoundBtn();
+          video.play().catch(function(){});
+        }
+      });
+    }, 80);
   });
   video.addEventListener('ended', function(){ finishIntro('ended'); });
   video.addEventListener('error', function(){
@@ -927,47 +947,65 @@ window.addEventListener('orientationchange', function(){
     soundBtn.addEventListener('click', function(e){
       e.preventDefault(); e.stopPropagation();
       window._phUserInteracted = true;
-      if (video.muted) {
-        browserForcedMute = false;
-        userExplicitMute = false;
-        video.muted = false;
-        video.volume = 1.0;
+      if (video.muted || video.paused) {
+        ensurePlayingWithAudio(true);
       } else {
         userExplicitMute = true;
+        browserForcedMute = false;
         video.muted = true;
+        syncSoundBtn();
+        if (video.paused) video.play().catch(function(){});
       }
-      syncSoundBtn();
-      if (video.paused) video.play().catch(function(){});
     });
   }
 
-  // Gesture 1 & 2: Single tap auto-unlocks audio if browser forced mute; Double-Tap OR Swipe-Up / Swipe-Left skips!
-  layer.addEventListener('pointerdown', function(e){
+  // Trusted CLICK handler for unmute/resume & double-tap skip (click is 100% trusted by iOS Safari & Android Chrome for unmuting!)
+  layer.addEventListener('click', function(e){
     if (!playingIntro || exiting) return;
     if (Date.now() - introStartedAt < 450) return;
     if (e.target === skipBtn || e.target === soundBtn) return;
-    autoUnlockIfBrowserMuted();
-    touchStartX = e.clientX;
-    touchStartY = e.clientY;
-    trackingSwipe = true;
+    if (didSwipeThisTouch) { didSwipeThisTouch = false; return; }
     showHintBriefly();
+
+    // If audio is muted (unless user explicitly clicked Mute) OR video paused -> this tap ONLY unlocks sound & resumes playback (NEVER skips!)
+    if ((!userExplicitMute && video.muted) || video.paused) {
+      ensurePlayingWithAudio(true);
+      return;
+    }
+
+    // Lock out double-tap skip for 900ms right after unmuting so a second tap NEVER accidentally skips!
+    if (Date.now() - lastUnmuteAt < 900) {
+      lastTapTime = 0;
+      return;
+    }
+
     var now = Date.now();
     if (now - lastTapTime < 340) {
       lastTapTime = 0;
-      trackingSwipe = false;
       finishIntro('double_tap');
     } else {
       lastTapTime = now;
     }
   });
 
+  // Swipe-Up / Swipe-Left gesture tracking on pointer events (without prematurely unmuting on pointerdown!)
+  layer.addEventListener('pointerdown', function(e){
+    if (!playingIntro || exiting) return;
+    if (Date.now() - introStartedAt < 450) return;
+    if (e.target === skipBtn || e.target === soundBtn) return;
+    touchStartX = e.clientX;
+    touchStartY = e.clientY;
+    trackingSwipe = true;
+    didSwipeThisTouch = false;
+  });
+
   layer.addEventListener('pointermove', function(e){
     if (!trackingSwipe || !playingIntro || exiting) return;
     var dx = e.clientX - touchStartX;
     var dy = e.clientY - touchStartY;
-    if (dy < -14 || dx < -18) {
-      var nx = Math.max(-90, Math.min(0, dx * 0.45));
-      var ny = Math.max(-90, Math.min(0, dy * 0.45));
+    if (dy < -18 || dx < -22) {
+      var nx = Math.max(-95, Math.min(0, dx * 0.45));
+      var ny = Math.max(-95, Math.min(0, dy * 0.45));
       video.style.transform = 'translate3d(' + nx + 'px,' + ny + 'px,0) scale(0.98)';
     }
   });
@@ -977,7 +1015,8 @@ window.addEventListener('orientationchange', function(){
     trackingSwipe = false;
     var dx = e.clientX - touchStartX;
     var dy = e.clientY - touchStartY;
-    if (dy <= -65 || dx <= -75) {
+    if (dy <= -85 || dx <= -95) {
+      didSwipeThisTouch = true;
       finishIntro('swipe');
     } else {
       video.style.transform = '';
