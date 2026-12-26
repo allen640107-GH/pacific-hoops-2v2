@@ -1,0 +1,14 @@
+Pacific Hoops 2v2™
+Copyright © 2026 Allen Ho / InfinityArt Studio. All Rights Reserved.
+
+All source code, game mechanics, custom pixel-art character sprites, animations,
+UI layouts, promotional artwork, sound design, and intro cinematography in this
+software are the exclusive intellectual property of Allen Ho / InfinityArt Studio.
+
+Unauthorized copying, redistribution, mirroring, re-hosting, reverse engineering,
+decompilation, asset extraction, or commercial exploitation is strictly prohibited.
+
+Third-Party Engine Notice:
+This game uses Godot Engine (https://godotengine.org), available under the MIT License.
+Portions of this software are copyright © 2014-present Godot Engine contributors,
+© 2007-2014 Juan Linietsky, Ariel Manzur.
