@@ -237,6 +237,81 @@ html, body {
 @media (orientation: portrait) and (max-width: 900px) {
   #rotate-hint { display: flex !important; }
 }
+#ph-admin-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  background: rgba(6, 10, 20, 0.86);
+  backdrop-filter: blur(8px);
+  align-items: center;
+  justify-content: center;
+  font-family: "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
+  color: #eaf6ff;
+  padding: 16px;
+  box-sizing: border-box;
+}
+#ph-admin-card {
+  width: min(680px, 96vw);
+  max-height: 90vh;
+  overflow-y: auto;
+  background: linear-gradient(160deg, #0d1629 0%, #111c34 100%);
+  border: 2px solid #ffd84c;
+  border-radius: 14px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.72), 0 0 28px rgba(255, 216, 76, 0.22);
+  padding: 18px 20px;
+  box-sizing: border-box;
+}
+.ph-adm-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(255, 216, 76, 0.28);
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+}
+.ph-adm-title { font-size: 18px; font-weight: 800; color: #ffe866; letter-spacing: 0.5px; }
+.ph-adm-btn {
+  background: rgba(255, 255, 255, 0.08);
+  color: #dff6ff;
+  border: 1px solid rgba(120, 220, 255, 0.45);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ph-adm-btn.gold { background: #f2b722; color: #111; border-color: #fff3b0; }
+.ph-adm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.ph-kpi {
+  background: rgba(16, 28, 52, 0.9);
+  border: 1px solid rgba(86, 218, 240, 0.32);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.ph-kpi-lbl { font-size: 11px; color: #8ec9e2; }
+.ph-kpi-val { font-size: 26px; font-weight: 900; color: #ffe866; margin-top: 2px; }
+.ph-kpi-val.live { color: #42f59b; }
+.ph-adm-sec { margin-top: 12px; }
+.ph-adm-sec h4 { margin: 0 0 8px; font-size: 13px; color: #7ce8ff; }
+.ph-bar-row { display: flex; align-items: center; gap: 8px; font-size: 12px; margin-bottom: 5px; }
+.ph-bar-track { flex: 1; height: 10px; background: rgba(255,255,255,0.08); border-radius: 6px; overflow: hidden; }
+.ph-bar-in { height: 100%; background: linear-gradient(90deg, #32e8f8, #ffd638); border-radius: 6px; }
+.ph-log-box {
+  background: rgba(6, 11, 22, 0.78);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 8px;
+  padding: 8px 10px;
+  max-height: 165px;
+  overflow-y: auto;
+  font-size: 12px;
+  line-height: 1.55;
+}
 </style>
 
 </head>
@@ -262,7 +337,7 @@ html, body {
 <div id="ph-bottom-loader">
   <div id="ph-load-label">LOADING PACIFIC COURT... 正在載入高畫質球場與美式街頭原聲帶 (0%)</div>
   <div id="ph-bar-outer"><div id="ph-bar-fill"></div></div>
-  <div id="ph-tip">TIP：電腦支援滑鼠直覺玩（移動跑動／左鍵投籃灌籃／右鍵傳球抄截／滾輪下過人／滾輪上推或側鍵或左右鍵開絕招）；手機請橫放遊玩！</div>
+  <div id="ph-tip">TIP：電腦支援滑鼠直覺玩（移動跑動／左鍵短按假投、長按投籃、起跳搶板阻攻／右鍵傳球、要球空接、抄截／滾輪上或側鍵開絕招）；手機請橫放遊玩！</div>
 </div>
 
 			<img id="status-splash" src="index.png" alt="">
@@ -272,7 +347,7 @@ html, body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":50699984,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":50723088,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -289,7 +364,7 @@ const engine = new Engine(GODOT_CONFIG);
 			return;
 		}
 		if (mode === 'hidden') {
-			if(window._fadeOutBootBgm) window._fadeOutBootBgm(); statusOverlay.style.opacity = '0'; setTimeout(function(){ statusOverlay.remove(); }, 420);
+			if(window._fadeOutBootBgm) window._fadeOutBootBgm(); if(window._phSetState) window._phSetState('title',''); statusOverlay.style.opacity = '0'; setTimeout(function(){ statusOverlay.remove(); }, 420);
 			initializing = false;
 			return;
 		}
@@ -381,8 +456,52 @@ const engine = new Engine(GODOT_CONFIG);
 <div id="rotate-hint">
   <div style="font-size:42px;margin-bottom:12px;">📱 ↻</div>
   <div style="font-size:20px;font-weight:bold;margin-bottom:8px;">請將手機「橫放」開始 Pacific Hoops 2v2</div>
-  <div style="font-size:14px;color:#a8e6f5;margin-bottom:20px;">橫向模式將自動開啟左手虛擬搖桿與右手投籃／傳球／大招按鈕</div>
+  <div style="font-size:14px;color:#a8e6f5;margin-bottom:20px;">橫向模式將自動開啟左手虛擬搖桿與右手投籃／傳球／換人／大招按鈕</div>
   <button onclick="this.parentElement.style.display='none';window._dismissRotate=true;" style="background:#f5b428;color:#111;border:none;padding:10px 22px;border-radius:8px;font-weight:bold;font-size:15px;">仍要直式遊玩</button>
+</div>
+<div id="ph-admin-modal">
+  <div id="ph-admin-card">
+    <div class="ph-adm-head">
+      <div class="ph-adm-title">🔒 PACIFIC HOOPS 2V2 — 開發者專屬即時後台</div>
+      <div style="display:flex;gap:8px;">
+        <button id="ph-adm-refresh" class="ph-adm-btn" type="button" style="display:none;">🔄 刷新</button>
+        <button id="ph-adm-logout" class="ph-adm-btn" type="button" style="display:none;">登出</button>
+        <button id="ph-adm-close" class="ph-adm-btn gold" type="button">✖ 關閉</button>
+      </div>
+    </div>
+    <div id="ph-adm-login-view">
+      <p style="font-size:13px;color:#b8dcf0;margin:0 0 10px;">此儀表板僅限開發者本人存取（由 Cloudflare 伺服器端驗證權限，一般玩家看不到也無法讀取）。</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <input id="ph-adm-pass" type="password" placeholder="請輸入管理員密碼..." style="flex:1;min-width:180px;padding:9px 12px;border-radius:8px;border:1px solid #56d8f2;background:#081022;color:#fff;font-size:14px;" />
+        <button id="ph-adm-submit" class="ph-adm-btn gold" type="button" style="padding:9px 18px;">解鎖進入</button>
+      </div>
+      <label style="display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:12px;color:#9cc7dc;cursor:pointer;">
+        <input id="ph-adm-remember" type="checkbox" checked /> 在此裝置記住管理員密碼（下次自動進入）
+      </label>
+      <div id="ph-adm-err" style="margin-top:8px;font-size:12px;color:#ff6b6b;min-height:16px;"></div>
+    </div>
+    <div id="ph-adm-dash-view" style="display:none;">
+      <div class="ph-adm-grid">
+        <div class="ph-kpi"><div class="ph-kpi-lbl">🟢 目前即時在線</div><div id="kpi-online" class="ph-kpi-val live">-</div><div id="kpi-dev" style="font-size:11px;color:#9ee8c5;">-</div></div>
+        <div class="ph-kpi"><div class="ph-kpi-lbl">📅 今日試玩人次</div><div id="kpi-today" class="ph-kpi-val">-</div></div>
+        <div class="ph-kpi"><div class="ph-kpi-lbl">👥 累積不重複玩家</div><div id="kpi-unique" class="ph-kpi-val">-</div><div id="kpi-visits" style="font-size:11px;color:#9cc7dc;">-</div></div>
+        <div class="ph-kpi"><div class="ph-kpi-lbl">🏀 累積開打場次</div><div id="kpi-matches" class="ph-kpi-val">-</div><div id="kpi-modes" style="font-size:11px;color:#9cc7dc;">-</div></div>
+      </div>
+      <div class="ph-adm-sec">
+        <h4>⚡ 目前在線玩家清單（90 秒心跳即時同步）</h4>
+        <div id="ph-adm-online-list" class="ph-log-box">載入中...</div>
+      </div>
+      <div class="ph-adm-sec">
+        <h4>⭐ 全 8 角色選角人氣排行</h4>
+        <div id="ph-adm-picks"></div>
+      </div>
+      <div class="ph-adm-sec">
+        <h4>📜 最新 20 筆玩家上線與對戰動態（台灣時間）</h4>
+        <div id="ph-adm-recent" class="ph-log-box">載入中...</div>
+      </div>
+      <div id="ph-adm-updated" style="margin-top:8px;font-size:11px;color:#7da6bd;text-align:right;"></div>
+    </div>
+  </div>
 </div>
 <script>
 document.addEventListener('contextmenu', function(e){ e.preventDefault(); }, false);
@@ -438,6 +557,182 @@ window.addEventListener('orientationchange', function(){
       bgm.volume = Math.max(0, bgm.volume - 0.12);
     }, 45);
   };
+})();
+
+(function(){
+  var API = 'https://pacific-hoops-analytics.infinityart.workers.dev';
+  var isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+  var device = isMobile ? 'mobile' : 'desktop';
+  var sid = 's_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+  var vid = '';
+  try {
+    vid = localStorage.getItem('ph2v2_vid') || '';
+    if (!vid) { vid = 'v_' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36); localStorage.setItem('ph2v2_vid', vid); }
+  } catch (e) { vid = sid; }
+  var curState = 'loading';
+  var curDuo = '';
+  var firstPingSent = false;
+
+  function sendPing() {
+    var payload = { sid: sid, vid: vid, device: device, state: curState, duo: curDuo, first: !firstPingSent };
+    firstPingSent = true;
+    fetch(API + '/api/ping', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), keepalive: true }).catch(function(){});
+  }
+  window._phSetState = function(st, duo) {
+    curState = st || 'title';
+    if (typeof duo === 'string') curDuo = duo;
+    sendPing();
+  };
+  window._phTrackEvent = function(type, data) {
+    if (type === 'match_start') {
+      curState = (data && data.mode) ? data.mode : 'match';
+      curDuo = (data && Array.isArray(data.left)) ? data.left.join('+') : '';
+      sendPing();
+    } else if (type === 'match_end') {
+      curState = 'victory';
+    }
+    var body = Object.assign({ type: type, sid: sid, device: device }, data || {});
+    fetch(API + '/api/event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: true }).catch(function(){});
+  };
+  sendPing();
+  setInterval(function(){ if (!document.hidden) sendPing(); }, 35000);
+
+  // --- SECRET OWNER-ONLY ADMIN DASHBOARD ---
+  var modal = document.getElementById('ph-admin-modal');
+  var loginV = document.getElementById('ph-adm-login-view');
+  var dashV = document.getElementById('ph-adm-dash-view');
+  var passIn = document.getElementById('ph-adm-pass');
+  var remChk = document.getElementById('ph-adm-remember');
+  var errEl = document.getElementById('ph-adm-err');
+  var btnRef = document.getElementById('ph-adm-refresh');
+  var btnOut = document.getElementById('ph-adm-logout');
+  var pollTimer = null;
+  var activeKey = '';
+  var CHAR_NAMES = {
+    dex_07: 'DEX #7', titan_34: 'TITAN #34', ray_11: 'RAY #11', blaze_99: 'BLAZE #99',
+    mike_88: 'KING MIKE #88', ultra_78: 'ULTRA-X #78', ryuji_46: 'RYUJI #46', baachan_50: 'BAACHAN #50'
+  };
+
+  function fmtTW(ts) {
+    try { return new Date(ts).toLocaleString('zh-TW', { timeZone: 'Asia/Taipei', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }); }
+    catch(e) { return new Date(ts).toLocaleTimeString(); }
+  }
+
+  function fetchAdminStats(key) {
+    errEl.textContent = '';
+    fetch(API + '/api/admin/stats', { headers: { 'X-Admin-Key': key } })
+      .then(function(r){ return r.json().then(function(d){ return { status: r.status, data: d }; }); })
+      .then(function(res){
+        if (res.status !== 200 || !res.data.ok) {
+          errEl.textContent = '❌ 管理員密碼錯誤或無權限！';
+          activeKey = '';
+          try { localStorage.removeItem('ph2v2_admin_key'); } catch(e) {}
+          loginV.style.display = 'block';
+          dashV.style.display = 'none';
+          btnRef.style.display = 'none';
+          btnOut.style.display = 'none';
+          return;
+        }
+        activeKey = key;
+        if (remChk && remChk.checked) { try { localStorage.setItem('ph2v2_admin_key', key); } catch(e) {} }
+        loginV.style.display = 'none';
+        dashV.style.display = 'block';
+        btnRef.style.display = 'inline-block';
+        btnOut.style.display = 'inline-block';
+        var d = res.data;
+        document.getElementById('kpi-online').textContent = d.online_now;
+        document.getElementById('kpi-dev').textContent = '📱 手機 ' + d.online_mobile + ' ｜ 💻 電腦 ' + d.online_desktop;
+        document.getElementById('kpi-today').textContent = d.today_visits;
+        document.getElementById('kpi-unique').textContent = d.unique_players;
+        document.getElementById('kpi-visits').textContent = '累積總開啟：' + d.total_visits + ' 次';
+        document.getElementById('kpi-matches').textContent = d.total_matches;
+        var m = d.modes || {};
+        document.getElementById('kpi-modes').textContent = '2V2:' + (m.match||0) + ' 錦標:' + (m.ladder||0) + ' 練習:' + (m.practice||0);
+
+        var ol = d.active_sessions || [];
+        document.getElementById('ph-adm-online-list').innerHTML = ol.length ? ol.map(function(s){
+          var secAgo = Math.max(0, Math.round((d.server_ts - s.ts) / 1000));
+          return '<div>🟢 <b>' + (s.device === 'mobile' ? '📱手機' : '💻電腦') + '</b> [' + s.country + '] — 狀態：<b>' + s.state + '</b>' + (s.duo ? (' (' + s.duo + ')') : '') + ' <span style="color:#7da6bd;">(' + secAgo + '秒前心跳)</span></div>';
+        }).join('') : '<div style="color:#8da9bc;">目前無活躍連線</div>';
+
+        var picks = d.picks || {};
+        var entries = Object.keys(CHAR_NAMES).map(function(k){ return [k, picks[k] || 0]; }).sort(function(a,b){ return b[1]-a[1]; });
+        var maxP = Math.max(1, entries[0][1]);
+        document.getElementById('ph-adm-picks').innerHTML = entries.map(function(e){
+          var pct = Math.round((e[1] / maxP) * 100);
+          return '<div class="ph-bar-row"><div style="width:118px;color:#e4f6ff;">' + CHAR_NAMES[e[0]] + '</div><div class="ph-bar-track"><div class="ph-bar-in" style="width:' + pct + '%;"></div></div><div style="width:36px;text-align:right;color:#ffe866;">' + e[1] + '</div></div>';
+        }).join('');
+
+        var rec = d.recent || [];
+        document.getElementById('ph-adm-recent').innerHTML = rec.length ? rec.map(function(r){
+          var ic = r.type === 'visit' ? '🚪' : (r.type === 'match_start' ? '🏀' : '🏆');
+          return '<div>' + ic + ' <span style="color:#8ab6cc;">' + fmtTW(r.ts) + '</span> [' + r.country + '/' + (r.device==='mobile'?'手機':'電腦') + '] ' + r.info + '</div>';
+        }).join('') : '<div style="color:#8da9bc;">尚無紀錄</div>';
+
+        document.getElementById('ph-adm-updated').textContent = '最後更新（台灣時間）：' + fmtTW(d.server_ts) + '（每 10 秒自動刷新）';
+      })
+      .catch(function(){ errEl.textContent = '⚠️ 無法連線至 Cloudflare 後台，請檢查網路。'; });
+  }
+
+  function openAdminModal() {
+    modal.style.display = 'flex';
+    var saved = '';
+    try { saved = localStorage.getItem('ph2v2_admin_key') || ''; } catch(e) {}
+    if (saved) {
+      fetchAdminStats(saved);
+    } else {
+      loginV.style.display = 'block';
+      dashV.style.display = 'none';
+      btnRef.style.display = 'none';
+      btnOut.style.display = 'none';
+      setTimeout(function(){ passIn && passIn.focus(); }, 60);
+    }
+    if (pollTimer) clearInterval(pollTimer);
+    pollTimer = setInterval(function(){ if (modal.style.display === 'flex' && activeKey) fetchAdminStats(activeKey); }, 10000);
+  }
+  function closeAdminModal() {
+    modal.style.display = 'none';
+    if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+  }
+
+  document.getElementById('ph-adm-submit').addEventListener('click', function(){
+    var k = (passIn.value || '').trim();
+    if (!k) { errEl.textContent = '請輸入密碼'; return; }
+    fetchAdminStats(k);
+  });
+  passIn.addEventListener('keydown', function(e){ if (e.key === 'Enter') document.getElementById('ph-adm-submit').click(); });
+  btnRef.addEventListener('click', function(){ if (activeKey) fetchAdminStats(activeKey); });
+  btnOut.addEventListener('click', function(){
+    activeKey = '';
+    try { localStorage.removeItem('ph2v2_admin_key'); } catch(e) {}
+    loginV.style.display = 'block'; dashV.style.display = 'none'; btnRef.style.display = 'none'; btnOut.style.display = 'none'; passIn.value = '';
+  });
+  document.getElementById('ph-adm-close').addEventListener('click', closeAdminModal);
+
+  // Trigger 1 (PC): Ctrl + Shift + A
+  window.addEventListener('keydown', function(e){
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
+      e.preventDefault();
+      if (modal.style.display === 'flex') closeAdminModal(); else openAdminModal();
+    }
+  });
+  // Trigger 2 (Mobile & PC): 5 rapid taps on top-left corner (64x64px, passive so ZERO game click blocking!)
+  var tapTimes = [];
+  window.addEventListener('pointerdown', function(e){
+    if (e.clientX <= 68 && e.clientY <= 68) {
+      var t = Date.now();
+      tapTimes = tapTimes.filter(function(x){ return t - x < 2500; });
+      tapTimes.push(t);
+      if (tapTimes.length >= 5) {
+        tapTimes = [];
+        openAdminModal();
+      }
+    }
+  }, { passive: true });
+  // Trigger 3 (Direct owner URL): ?admin=1
+  if (location.search.indexOf('admin=1') >= 0) {
+    setTimeout(openAdminModal, 300);
+  }
 })();
 </script>
 
