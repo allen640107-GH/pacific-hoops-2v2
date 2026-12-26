@@ -537,7 +537,7 @@ html, body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":50786336,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":50786320,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -784,35 +784,12 @@ window.addEventListener('orientationchange', function(){
 
   var playingIntro = false;
   var exiting = false;
-  var videoPrimed = false;
+  var introStartedAt = 0;
   var browserForcedMute = false;
   var userExplicitMute = false;
   var hintTimer = null;
   var lastTapTime = 0;
   var touchStartX = 0, touchStartY = 0, trackingSwipe = false;
-
-  // Prime the <video> element silently on ANY touch/click during the loading screen so iOS Safari & Chrome allow 100% unmuted autoplay right after load!
-  function primeVideoAudio() {
-    if (videoPrimed || playingIntro) return;
-    videoPrimed = true;
-    try {
-      video.volume = 0.0;
-      video.muted = false;
-      var pr = video.play();
-      if (pr && typeof pr.then === 'function') {
-        pr.then(function(){
-          if (!playingIntro) {
-            video.pause();
-            video.currentTime = 0;
-            video.volume = 1.0;
-          }
-        }).catch(function(){ videoPrimed = false; });
-      }
-    } catch(e) { videoPrimed = false; }
-  }
-  ['pointerdown', 'touchstart', 'keydown'].forEach(function(ev){
-    window.addEventListener(ev, primeVideoAudio, { passive: true });
-  });
 
   function syncSoundBtn() {
     if (!soundBtn) return;
@@ -874,6 +851,9 @@ window.addEventListener('orientationchange', function(){
     if (playingIntro) return;
     exiting = false;
     playingIntro = true;
+    introStartedAt = Date.now();
+    lastTapTime = 0;
+    trackingSwipe = false;
     browserForcedMute = false;
     userExplicitMute = false;
     window._phIntroActive = true;
@@ -888,21 +868,27 @@ window.addEventListener('orientationchange', function(){
     video.volume = 1.0;
     syncSoundBtn();
 
-    // Always try FULL SOUND autoplay immediately!
+    // Always try FULL SOUND autoplay immediately! NEVER auto-skip on AbortError or autoplay rejection!
     var p = video.play();
     if (p && typeof p.then === 'function') {
       p.then(function(){
         browserForcedMute = false;
         syncSoundBtn();
-      }).catch(function(){
-        // Browser policy blocked unmuted autoplay on zero-touch cold load -> NEVER block with a play button!
-        // Immediately auto-play smoothly and auto-unmute on the very first touch/click/key anywhere!
+      }).catch(function(err){
+        if (!playingIntro || exiting) return;
+        if (err && err.name === 'AbortError') {
+          setTimeout(function(){
+            if (playingIntro && !exiting && video.paused) video.play().catch(function(){});
+          }, 120);
+          return;
+        }
+        // Browser policy blocked unmuted autoplay on zero-touch cold load -> NEVER skip and NEVER block with a play button!
         browserForcedMute = true;
         video.muted = true;
         syncSoundBtn();
         var p2 = video.play();
         if (p2 && typeof p2.catch === 'function') {
-          p2.catch(function(){ finishIntro('autoplay_blocked'); });
+          p2.catch(function(){});
         }
       });
     }
@@ -926,11 +912,14 @@ window.addEventListener('orientationchange', function(){
     }
   });
   video.addEventListener('ended', function(){ finishIntro('ended'); });
-  video.addEventListener('error', function(){ finishIntro('error'); });
+  video.addEventListener('error', function(){
+    if (playingIntro && video.error && video.error.code >= 3) finishIntro('fatal_media_error');
+  });
 
   if (skipBtn) {
     skipBtn.addEventListener('click', function(e){
       e.preventDefault(); e.stopPropagation();
+      if (Date.now() - introStartedAt < 450) return;
       finishIntro('skip_btn');
     });
   }
@@ -955,6 +944,7 @@ window.addEventListener('orientationchange', function(){
   // Gesture 1 & 2: Single tap auto-unlocks audio if browser forced mute; Double-Tap OR Swipe-Up / Swipe-Left skips!
   layer.addEventListener('pointerdown', function(e){
     if (!playingIntro || exiting) return;
+    if (Date.now() - introStartedAt < 450) return;
     if (e.target === skipBtn || e.target === soundBtn) return;
     autoUnlockIfBrowserMuted();
     touchStartX = e.clientX;
